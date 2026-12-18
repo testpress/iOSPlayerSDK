@@ -12,16 +12,16 @@ The SDK is distributed through two channels:
 
 Releases are automated via GitHub Actions:
 
-* **[publish.yml](../.github/workflows/publish.yml)** (*Publish to CocoaPods*):
+* **[publish.yml](https://github.com/testpress/iOSPlayerSDK/blob/main/.github/workflows/publish.yml)** (*Publish to CocoaPods*):
   * Triggered automatically on push to `main` when `TPStreamsSDK.podspec` or `CHANGELOG.md` is modified.
   * Reads the version from `TPStreamsSDK.podspec`.
   * Verifies if the version is already published on CocoaPods.
   * Creates and pushes the annotated Git tag (e.g. `1.2.43`).
   * Runs `pod trunk push TPStreamsSDK.podspec --allow-warnings` using `COCOAPODS_TRUNK_TOKEN`.
 
-* **[release.yml](../.github/workflows/release.yml)** (*Create GitHub Release*):
+* **[release.yml](https://github.com/testpress/iOSPlayerSDK/blob/main/.github/workflows/release.yml)** (*Create GitHub Release*):
   * Triggers automatically after *Publish to CocoaPods* finishes successfully.
-  * Parses [CHANGELOG.md](../CHANGELOG.md) for the section corresponding to the target version.
+  * Parses [CHANGELOG.md](https://github.com/testpress/iOSPlayerSDK/blob/main/CHANGELOG.md) for the section corresponding to the target version.
   * Creates or updates the GitHub Release with the tag name and extracted notes.
 
 ---
@@ -62,7 +62,7 @@ git checkout -b release/x.y.z
 ```
 
 ### Step 2: Update Version in Podspec
-Update `spec.version` in [TPStreamsSDK.podspec](../TPStreamsSDK.podspec):
+Update `spec.version` in [TPStreamsSDK.podspec](https://github.com/testpress/iOSPlayerSDK/blob/main/TPStreamsSDK.podspec):
 ```ruby
 Pod::Spec.new do |spec|
   spec.name         = "TPStreamsSDK"
@@ -71,7 +71,7 @@ Pod::Spec.new do |spec|
 ```
 
 ### Step 3: Update Changelog
-Add an entry for the new version in [CHANGELOG.md](../CHANGELOG.md).
+Add an entry for the new version in [CHANGELOG.md](https://github.com/testpress/iOSPlayerSDK/blob/main/CHANGELOG.md).
 
 > [!IMPORTANT]
 > The GitHub Actions workflow relies on a regex pattern matching `## X.Y.Z` or `## [X.Y.Z]`. Always adhere to this heading format:
