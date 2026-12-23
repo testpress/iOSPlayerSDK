@@ -65,14 +65,37 @@ public enum WatermarkAnimationType: Equatable {
     case random
 }
 
-/// Configuration for displaying an image watermark (e.g. instructor avatar or logo) over video playback.
+/// Source of an image watermark.
+public enum ImageWatermarkSource: Equatable {
+    case url(String)
+    /// An asset catalog image name or a path relative to the bundle's resources.
+    case asset(String, bundle: Bundle = .main)
+    /// Encoded image data.
+    case bytes(Data)
+}
+
+/// Configuration for displaying an image watermark over video playback.
 public struct ImageWatermarkConfig: BaseWatermarkConfig, Equatable {
-    public var imageUrl: String
+    public var source: ImageWatermarkSource
+    public var imageUrl: String {
+        get {
+            if case let .url(url) = source { return url }
+            return ""
+        }
+        set { source = .url(newValue) }
+    }
     public var width: Double
     public var height: Double
     public var x: Int64
     public var y: Int64
     public var opacity: Double
+    /// Keep the watermark visible when the player controls are shown.
+    public var showWhenControlsVisible: Bool
+    /// Radius in points. Clamped to half the displayed image's shorter side.
+    /// Negative and non-finite values are treated as zero.
+    public var cornerRadius: Double
+    /// Optional watermark movement while video is playing.
+    public var animation: WatermarkAnimation?
 
     public init(
         imageUrl: String,
@@ -80,13 +103,34 @@ public struct ImageWatermarkConfig: BaseWatermarkConfig, Equatable {
         height: Double = 48,
         x: Int64 = 92,
         y: Int64 = 88,
-        opacity: Double = 1.0
+        opacity: Double = 1.0,
+        showWhenControlsVisible: Bool = false,
+        cornerRadius: Double = 0,
+        animation: WatermarkAnimation? = nil
     ) {
-        self.imageUrl = imageUrl
+        self.init(source: .url(imageUrl), width: width, height: height, x: x, y: y, opacity: opacity,
+                  showWhenControlsVisible: showWhenControlsVisible, cornerRadius: cornerRadius, animation: animation)
+    }
+
+    public init(
+        source: ImageWatermarkSource,
+        width: Double = 48,
+        height: Double = 48,
+        x: Int64 = 92,
+        y: Int64 = 88,
+        opacity: Double = 1.0,
+        showWhenControlsVisible: Bool = false,
+        cornerRadius: Double = 0,
+        animation: WatermarkAnimation? = nil
+    ) {
+        self.source = source
         self.width = max(width, 0)
         self.height = max(height, 0)
         self.x = min(max(x, 0), 100)
         self.y = min(max(y, 0), 100)
         self.opacity = min(max(opacity, 0.0), 1.0)
+        self.showWhenControlsVisible = showWhenControlsVisible
+        self.cornerRadius = cornerRadius
+        self.animation = animation
     }
 }

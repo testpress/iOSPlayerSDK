@@ -90,12 +90,14 @@ class PlayerViewController: UIViewController {
                     animation: WatermarkAnimation(type: .pingPong, duration: 10000)
                 ),
                 ImageWatermarkConfig(
-                    imageUrl: "https://avatars.githubusercontent.com/u/10137",
+                    source: .asset("sample-watermark"),
                     width: 50,
                     height: 50,
-                    x: 100,
-                    y: 100,
-                    opacity: 0.9
+                    y: 80,
+                    opacity: 0.9,
+                    showWhenControlsVisible: true,
+                    cornerRadius: 8,
+                    animation: WatermarkAnimation(type: .random, duration: 4000)
                 )
             ])
             .build()

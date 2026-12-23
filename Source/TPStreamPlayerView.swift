@@ -54,6 +54,7 @@ public struct TPStreamPlayerView: View {
                     ImageWatermarkOverlayViewRepresentable(
                         imageWatermarks: playerViewConfig.watermarks.compactMap { $0 as? ImageWatermarkConfig },
                         isControlsVisible: areControlsVisible,
+                        isPlaying: playerObservable.observedStatus == "playing",
                         watermarkContentRect: Self.calculateVideoRect(
                             player: viewModel.player,
                             containerSize: CGSize(width: contentWidth, height: contentHeight)
