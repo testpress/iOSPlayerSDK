@@ -1,4 +1,11 @@
 
+## 1.2.49 - 2026-12-23
+
+### Features
+
+- Enhance image watermark support with `.url`, `.asset`, and `.bytes` sources (`ImageWatermarkSource`), animated GIFs, in-memory image caching, `cornerRadius`, `showWhenControlsVisible`, and playback-synced animations.
+
+
 ## 1.2.48 - 2026-11-13
 
 ### Bug Fixes
