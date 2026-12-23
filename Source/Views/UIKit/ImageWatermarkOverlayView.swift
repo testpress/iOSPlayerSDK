@@ -195,15 +195,31 @@ private final class ImageWatermarkItemView: UIView {
         switch config.source {
         case .url(let value):
             let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, let url = URL(string: trimmed) else { return }
+            guard !trimmed.isEmpty else { return }
+            guard let url = URL(string: trimmed) else {
+                print("[ImageWatermark] Invalid image URL: \(trimmed)")
+                return
+            }
             let key = "url:\(url.absoluteString)" as NSString
             if let cached = cache.object(forKey: key) {
                 display(cached)
                 return
             }
             dataTask = URLSession.shared.dataTask(with: url) { data, response, error in
-                guard error == nil, let data = data else { return }
-                if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) { return }
+                if let error = error {
+                    if (error as NSError).code != NSURLErrorCancelled {
+                        print("[ImageWatermark] Failed to load image from \(url): \(error.localizedDescription)")
+                    }
+                    return
+                }
+                if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+                    print("[ImageWatermark] Failed to load image from \(url): HTTP \(http.statusCode)")
+                    return
+                }
+                guard let data = data else {
+                    print("[ImageWatermark] Empty image data from \(url)")
+                    return
+                }
                 Self.decode(data, key: key, cache: cache, display: display)
             }
             dataTask?.resume()
@@ -244,6 +260,8 @@ private final class ImageWatermarkItemView: UIView {
         } else if let loaded = LoadedWatermarkImage.decode(data) {
             cache.setObject(loaded, forKey: key, cost: loaded.cost)
             display(loaded)
+        } else {
+            print("[ImageWatermark] Could not decode image data for \(key)")
         }
     }
 }
