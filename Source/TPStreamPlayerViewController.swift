@@ -17,7 +17,11 @@ public class TPStreamPlayerViewController: UIViewController {
                 oldPlayer.removeTimeObserver(obs)
                 playerTimeObserver = nil
             }
-            guard let player = player else { return }
+            guard let player = player else {
+                playerTimeControlObservation = nil
+                updateWatermarkPlaybackState(isPlaying: false)
+                return
+            }
             if isViewLoaded {
                 handlePlayerInitializationError()
             }
@@ -274,20 +278,23 @@ public class TPStreamPlayerViewController: UIViewController {
     
     private func setupPlayerTimeControlObserver(for player: TPAVPlayer) {
         playerTimeControlObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
-            guard let self = self else { return }
-            if player.timeControlStatus == .playing {
-                self.textWatermarkOverlayView.resumeWatermarks()
-            } else {
-                self.textWatermarkOverlayView.pauseWatermarks()
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self, self.player === player else { return }
+                self.updateWatermarkPlaybackState(isPlaying: player.timeControlStatus == .playing)
             }
         }
-        if player.timeControlStatus == .playing {
+        updateWatermarkPlaybackState(isPlaying: player.timeControlStatus == .playing)
+    }
+
+    private func updateWatermarkPlaybackState(isPlaying: Bool) {
+        if isPlaying {
             textWatermarkOverlayView.resumeWatermarks()
         } else {
             textWatermarkOverlayView.pauseWatermarks()
         }
+        imageWatermarkOverlayView.setPlaying(isPlaying)
     }
-    
+
     private func setupPlayerTimeObserver() {
         let interval = CMTime(seconds: 0.1, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
         playerTimeObserver = player?.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
